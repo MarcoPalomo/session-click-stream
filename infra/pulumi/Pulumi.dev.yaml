@@ -1,0 +1,7 @@
+config:
+  aws:region: eu-west-3
+  session-click-stream:k8sVersion: "1.32"
+  session-click-stream:nodeInstanceType: m6i.large
+  session-click-stream:nodeDesiredCount: "3"
+  session-click-stream:flinkNamespace: flink
+  session-click-stream:flinkServiceAccount: flink

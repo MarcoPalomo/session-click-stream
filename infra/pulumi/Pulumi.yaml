@@ -1,0 +1,7 @@
+name: session-click-stream
+description: EKS + S3 state backend + IRSA for the Flink SRE platform
+runtime:
+  name: python
+  options:
+    toolchain: pip
+    virtualenv: venv

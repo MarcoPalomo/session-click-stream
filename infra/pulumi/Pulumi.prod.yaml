@@ -1,0 +1,8 @@
+config:
+  aws:region: eu-west-3
+  session-click-stream:k8sVersion: "1.32"
+  session-click-stream:nodeInstanceType: m6i.xlarge
+  session-click-stream:nodeDesiredCount: "3"
+  session-click-stream:natStrategy: OnePerAz      # no single NAT = no single AZ failure point
+  session-click-stream:flinkNamespace: flink
+  session-click-stream:flinkServiceAccount: flink
