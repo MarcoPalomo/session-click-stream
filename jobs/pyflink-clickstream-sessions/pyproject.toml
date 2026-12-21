@@ -1,0 +1,25 @@
+[project]
+name = "pyflink-clickstream-sessions"
+version = "0.1.0"
+description = "Clickstream sessionization on Apache Flink (PyFlink)"
+requires-python = ">=3.10,<3.12"   # PyFlink 1.20 supports 3.8 - 3.11
+dependencies = []                  # apache-flink is provided by the runtime image
+
+[project.optional-dependencies]
+flink = ["apache-flink==1.20.1"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

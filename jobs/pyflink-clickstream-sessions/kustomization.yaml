@@ -1,0 +1,6 @@
+# Base for the job's Kubernetes manifests (the directory also holds source code;
+# this file limits what kustomize / Flux pick up).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - flinkdeployment.yaml
