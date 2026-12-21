@@ -13,10 +13,10 @@ way an SRE team would run it in production:
 
 | Slice | State |
 |---|---|
-| 1. Foundation: job, CR, Pulumi, Strimzi, operator, savepoint runbook | ✅ |
-| 2. GitOps with Flux | ✅ |
-| 2b. Local environment on k3d (zero cost) + Kafka replay tooling | ✅ |
-| 3–8. Helm chart, metrics/SLO, logs, OTel traces, CI, chaos | ⏳ [roadmap](docs/roadmap.md) |
+| 1. Foundation: job, CR, Pulumi, Strimzi, operator, savepoint runbook | OK |
+| 2. GitOps with Flux | OK |
+| 2b. Local environment on k3d (zero cost) + Kafka replay tooling | OK |
+| 3–8. Helm chart, metrics/SLO, logs, OTel traces, CI, chaos | Pending [roadmap](docs/roadmap.md) |
 
 ---
 
