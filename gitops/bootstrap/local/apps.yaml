@@ -1,0 +1,25 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: clickstream-sessions
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: kafka
+    - name: flink-operator
+  interval: 5m
+  retryInterval: 1m
+  timeout: 10m
+  path: ./gitops/overlays/local
+  prune: true
+  wait: true
+  sourceRef:
+    kind: OCIRepository
+    name: session-click-stream
+  postBuild:
+    substitute:
+      # Built locally and loaded into k3d (`make local-image`), never pulled.
+      JOB_IMAGE: session-click-stream/clickstream-sessions:local
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-vars

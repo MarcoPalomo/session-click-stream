@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../apps/clickstream-sessions
+labels:
+  - pairs:
+      env: dev
+patches:
+  - target:
+      kind: FlinkDeployment
+      name: clickstream-sessions
+    patch: |-
+      # dev: smallest footprint, frequent periodic savepoints to exercise the path
+      - op: replace
+        path: /spec/job/parallelism
+        value: 1
+      - op: replace
+        path: /spec/taskManager/resource/memory
+        value: 2048m
+      - op: replace
+        path: /spec/flinkConfiguration/kubernetes.operator.periodic.savepoint.interval
+        value: 1h

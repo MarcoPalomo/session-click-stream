@@ -1,0 +1,15 @@
+# Local GitOps without GitHub: `make local-sync` packages the working tree as an
+# OCI artifact (`flux push artifact`) into the k3d registry on the laptop, and
+# Flux pulls it from there. Same Kustomizations, same order as on EKS; only the
+# source differs.
+apiVersion: source.toolkit.fluxcd.io/v1beta2
+kind: OCIRepository
+metadata:
+  name: session-click-stream
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: oci://host.k3d.internal:5050/session-click-stream
+  ref:
+    tag: local
+  insecure: true            # plain-HTTP registry on the laptop

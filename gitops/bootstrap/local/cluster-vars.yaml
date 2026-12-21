@@ -1,0 +1,12 @@
+# Local (k3d): no Pulumi, no AWS. Values kept so the shared manifests render.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-vars
+  namespace: flux-system
+data:
+  ENV: local
+  AWS_REGION: none
+  CLUSTER_NAME: k3d-session-click-stream
+  FLINK_STATE_BUCKET: unused-local-uses-hostpath
+  FLINK_IRSA_ROLE_ARN: none

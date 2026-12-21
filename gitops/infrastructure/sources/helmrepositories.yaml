@@ -1,0 +1,20 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: flink-operator
+  namespace: flux-system
+spec:
+  interval: 24h
+  # archive.apache.org keeps every release; downloads.apache.org drops old ones,
+  # which would break reconciliation of a pinned version.
+  url: https://archive.apache.org/dist/flink/flink-kubernetes-operator-1.13.0/
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: strimzi
+  namespace: flux-system
+spec:
+  interval: 24h
+  type: oci
+  url: oci://quay.io/strimzi-helm

@@ -1,0 +1,26 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: clickstream-sessions
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: kafka
+    - name: flink-operator
+  interval: 10m
+  retryInterval: 1m
+  timeout: 10m
+  path: ./gitops/overlays/dev
+  prune: true
+  wait: true                 # Ready = FlinkDeployment reconciled by the operator
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  postBuild:
+    substitute:
+      # dev follows the latest `main` build automatically (image-automation.yaml
+      # rewrites the tag below and pushes a commit).
+      JOB_IMAGE: ghcr.io/CHANGEME/clickstream-sessions:main-0000000-1766300000 # {"$imagepolicy": "flux-system:clickstream-sessions"}
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-vars   # FLINK_STATE_BUCKET, ... from Pulumi outputs

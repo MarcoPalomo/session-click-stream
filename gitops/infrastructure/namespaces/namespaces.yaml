@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: strimzi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kafka
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled   # would delete brokers + PVC claims
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flink-operator
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flink
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled

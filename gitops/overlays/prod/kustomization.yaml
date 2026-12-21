@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../apps/clickstream-sessions
+labels:
+  - pairs:
+      env: prod
+patches:
+  - target:
+      kind: FlinkDeployment
+      name: clickstream-sessions
+    patch: |-
+      # prod: parallelism <= partitions of clickstream.events (6),
+      # standby JobManager for faster failover (Kubernetes HA leader election)
+      - op: replace
+        path: /spec/job/parallelism
+        value: 4
+      - op: replace
+        path: /spec/jobManager/replicas
+        value: 2
+      - op: replace
+        path: /spec/taskManager/resource/memory
+        value: 4096m
+      - op: replace
+        path: /spec/taskManager/resource/cpu
+        value: 2

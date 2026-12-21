@@ -1,0 +1,57 @@
+# dev only: continuous deployment of `main` builds.
+# CI pushes tags `main-<sha7>-<unix_ts>`; Flux picks the most recent one,
+# rewrites JOB_IMAGE in apps.yaml and commits to main. Every deployment is
+# therefore a git commit (audit trail, `git revert` = rollback).
+#
+# Requires: flux bootstrap with --components-extra=image-reflector-controller,image-automation-controller
+#           and --read-write-key (the deploy key must be allowed to push).
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImageRepository
+metadata:
+  name: clickstream-sessions
+  namespace: flux-system
+spec:
+  image: ghcr.io/CHANGEME/clickstream-sessions
+  interval: 5m
+  # Private GHCR package: add `secretRef: {name: ghcr-auth}` (docker-registry secret).
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImagePolicy
+metadata:
+  name: clickstream-sessions
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: clickstream-sessions
+  filterTags:
+    pattern: '^main-[a-f0-9]+-(?P<ts>[0-9]+)$'
+    extract: '$ts'
+  policy:
+    numerical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImageUpdateAutomation
+metadata:
+  name: dev-images
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      messageTemplate: |
+        chore(dev): deploy {{ range .Changed.Changes }}{{ .NewValue }}{{ end }}
+    push:
+      branch: main
+  update:
+    path: ./gitops/bootstrap/dev
+    strategy: Setters

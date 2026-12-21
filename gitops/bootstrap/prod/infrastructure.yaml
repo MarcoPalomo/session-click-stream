@@ -1,0 +1,79 @@
+# Reconciliation graph (dependsOn):
+#
+#   infra-base ─┬─► strimzi-operator ──► kafka ─────────┐
+#               └─► flink-operator ─────────────────────┴─► clickstream-sessions (apps.yaml)
+#
+# Each node is `wait: true`: a dependent only starts once every resource of its
+# parent is Ready (kstatus), so CRDs always exist before the CRs that use them.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-base
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  path: ./gitops/infrastructure
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: strimzi-operator
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-base
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+  path: ./platform/strimzi-operator
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: flink-operator
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-base
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+  path: ./platform/flink-operator
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  postBuild:
+    substituteFrom:          # ${FLINK_IRSA_ROLE_ARN} in the operator values
+      - kind: ConfigMap
+        name: cluster-vars
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kafka
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: strimzi-operator
+  interval: 1h
+  retryInterval: 2m
+  timeout: 15m               # 3 brokers + PVC provisioning
+  path: ./platform/kafka
+  prune: true                # Kafka CRs themselves carry prune: disabled
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

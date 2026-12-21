@@ -1,0 +1,54 @@
+# Local (k3d) environment: zero cloud cost.
+# Flink state goes to a laptop directory mounted on every k3d node at
+# /var/flink-state (see `make local-up`), instead of S3. Same paths layout:
+# checkpoints/, savepoints/, ha/.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../apps/clickstream-sessions
+labels:
+  - pairs:
+      env: local
+patches:
+  - target:
+      kind: FlinkDeployment
+      name: clickstream-sessions
+    patch: |-
+      - op: replace
+        path: /spec/flinkConfiguration/execution.checkpointing.dir
+        value: file:///var/flink-state/checkpoints
+      - op: replace
+        path: /spec/flinkConfiguration/execution.checkpointing.savepoint-dir
+        value: file:///var/flink-state/savepoints
+      - op: replace
+        path: /spec/flinkConfiguration/high-availability.storageDir
+        value: file:///var/flink-state/ha
+      - op: remove
+        path: /spec/flinkConfiguration/fs.s3a.aws.credentials.provider
+      - op: replace
+        path: /spec/flinkConfiguration/execution.checkpointing.interval
+        value: 20s                 # faster feedback during a demo
+      - op: replace
+        path: /spec/flinkConfiguration/kubernetes.operator.periodic.savepoint.interval
+        value: 30m
+      - op: replace
+        path: /spec/job/parallelism
+        value: 1
+      - op: replace
+        path: /spec/taskManager/resource
+        value: { memory: 2048m, cpu: 0.5 }
+      - op: replace
+        path: /spec/jobManager/resource
+        value: { memory: 1600m, cpu: 0.25 }
+      # 5 min gap so sessions close within a live demo (prod: 30 min)
+      - op: replace
+        path: /spec/podTemplate/spec/containers/0/env/1
+        value: { name: SESSION_GAP_MINUTES, value: "5" }
+      - op: add
+        path: /spec/podTemplate/spec/containers/0/volumeMounts
+        value: [{ name: flink-state, mountPath: /var/flink-state }]
+      - op: add
+        path: /spec/podTemplate/spec/volumes
+        value:
+          - name: flink-state
+            hostPath: { path: /var/flink-state, type: DirectoryOrCreate }

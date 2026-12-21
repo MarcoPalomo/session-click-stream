@@ -1,0 +1,6 @@
+# Application base shared by all environments. Will point to the Helm chart
+# (deploy/charts/flink-job) once slice 3 lands; overlays will not change.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../jobs/pyflink-clickstream-sessions
