@@ -1,0 +1,9 @@
+# Helm values for strimzi-kafka-operator 0.45.x
+# The operator runs in `strimzi` and manages Kafka resources in `kafka` only.
+watchNamespaces: ["kafka"]
+
+resources:
+  requests: { cpu: 200m, memory: 384Mi }
+  limits: { memory: 384Mi }
+
+logLevel: INFO

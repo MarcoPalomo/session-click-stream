@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flink-operator
+resources:
+  - helmrelease.yaml
+configMapGenerator:
+  - name: flink-operator-values
+    files:
+      - values.yaml
+# Rewrite HelmRelease.spec.valuesFrom with the hashed ConfigMap name, so that
+# any change to values.yaml triggers a Helm upgrade.
+configurations:
+  - kustomizeconfig.yaml

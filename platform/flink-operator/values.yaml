@@ -1,0 +1,40 @@
+# Helm values for flink-kubernetes-operator (chart 1.13.x), consumed by
+# helmrelease.yaml through the ConfigMap generated in kustomization.yaml.
+
+watchNamespaces: ["flink"]
+
+# Service account used by the Flink JM/TM pods. The IRSA annotation grants S3
+# access to the state bucket; the ARN comes from Pulumi via Flux substitution.
+jobServiceAccount:
+  create: true
+  name: flink
+  annotations:
+    eks.amazonaws.com/role-arn: ${FLINK_IRSA_ROLE_ARN}
+
+# The validating/mutating webhook needs cert-manager. cert-manager lands with
+# the OTel phase (the OpenTelemetry Operator needs it too) — webhook enabled then.
+webhook:
+  create: false
+
+operatorPod:
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { memory: 1Gi }
+
+metrics:
+  port: 9999
+
+defaultConfiguration:
+  create: true
+  append: true
+  flink-conf.yaml: |+
+    # Operator metrics -> Prometheus
+    kubernetes.operator.metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+    kubernetes.operator.metrics.reporter.prom.port: 9999
+    # Reconciliation & health
+    kubernetes.operator.reconcile.interval: 30s
+    kubernetes.operator.observer.progress-check.interval: 10s
+    kubernetes.operator.cluster.health-check.enabled: true
+    kubernetes.operator.cluster.health-check.checkpoint-progress.enabled: true
+    # Snapshots as first-class CRs (FlinkStateSnapshot), used by scripts/savepoint.sh
+    kubernetes.operator.snapshot.resource.enabled: true

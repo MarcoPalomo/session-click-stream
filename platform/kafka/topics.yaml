@@ -1,0 +1,45 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: clickstream.events
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: clickstream
+spec:
+  partitions: 6          # max useful source parallelism for the Flink job
+  replicas: 3
+  config:
+    retention.ms: 604800000      # 7d: replay window after an incident
+    min.insync.replicas: 2
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: clickstream.sessions
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: clickstream
+spec:
+  partitions: 6
+  replicas: 3
+  config:
+    retention.ms: 2592000000     # 30d
+    min.insync.replicas: 2
+# Consumers of clickstream.sessions must use isolation.level=read_committed
+# (the Flink sink is transactional / exactly-once).
+---
+# Output of replay jobs (scripts/replay.sh): recomputed sessions land here,
+# side by side with the live output, for comparison before any switch-over.
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: clickstream.sessions.replay
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: clickstream
+spec:
+  partitions: 6
+  replicas: 3
+  config:
+    retention.ms: 604800000      # 7d: a comparison artefact, not a product
+    min.insync.replicas: 2

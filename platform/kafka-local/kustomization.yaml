@@ -1,0 +1,65 @@
+# Local (k3d) variant of ../kafka : 1 broker, k3s local-path storage, RF 1.
+# Same CRs as EKS, only sized down; the base is not modified.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../kafka
+patches:
+  # No EBS on a laptop: drop the gp3 StorageClass.
+  - target:
+      kind: StorageClass
+      name: gp3
+    patch: |-
+      $patch: delete
+      apiVersion: storage.k8s.io/v1
+      kind: StorageClass
+      metadata:
+        name: gp3
+  - target:
+      kind: KafkaNodePool
+      name: dual-role
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+      - op: replace
+        path: /spec/storage/volumes/0/class
+        value: local-path
+      - op: replace
+        path: /spec/storage/volumes/0/size
+        value: 5Gi
+      - op: replace
+        path: /spec/resources
+        value: { requests: { cpu: 200m, memory: 1Gi }, limits: { memory: 1Gi } }
+      - op: remove
+        path: /spec/template
+  - target:
+      kind: Kafka
+      name: clickstream
+    patch: |-
+      - op: remove
+        path: /spec/kafka/rack            # k3d nodes carry no zone label
+      - op: replace
+        path: /spec/kafka/config/default.replication.factor
+        value: 1
+      - op: replace
+        path: /spec/kafka/config/min.insync.replicas
+        value: 1
+      - op: replace
+        path: /spec/kafka/config/offsets.topic.replication.factor
+        value: 1
+      - op: replace
+        path: /spec/kafka/config/transaction.state.log.replication.factor
+        value: 1
+      - op: replace
+        path: /spec/kafka/config/transaction.state.log.min.isr
+        value: 1
+  - target:
+      kind: KafkaTopic
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+      - op: replace
+        path: /spec/config/min.insync.replicas
+        value: 1
